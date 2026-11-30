@@ -3,11 +3,13 @@
 # or a packaged install fails where a git checkout works.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-shipped=$(grep -oP '^\s*cp -r \K[^"]+' packaging/aur/PKGBUILD)
+read -ra shipped <<<"$(grep -oP '^\s*cp -r \K[^"]+' packaging/aur/PKGBUILD)"
 missing=0
 while read -r dir; do
     [[ $dir == .git ]] && continue          # `update` checks for a git checkout; packages have none
-    if ! grep -qw -- "$dir" <<<"$shipped"; then
+    found=0
+    for s in "${shipped[@]}"; do [[ $s == "$dir" ]] && found=1; done   # exact names only
+    if [[ $found == 0 ]]; then
         printf '  \033[31m✗\033[0m %s is used by the code but not copied by packaging/aur/PKGBUILD\n' "$dir"
         missing=1
     fi
