@@ -653,8 +653,19 @@ print(any("darkly" in f.name.lower() for d in cli.QT_STYLE_DIRS if d.is_dir() fo
 if [[ $darkly_installed == False ]]; then
     grep -q "Qt style 'Darkly' is configured but not installed" <<<"$out" || die "doctor should flag the missing Darkly style"
 fi
-grep -q '^enabledRepositories=/home/me/my-snippets.xml,.*ktexteditor_snippets/data/kate-plusplus.xml$' "$H/.config/katerc" \
-    || die "snippet repository not enabled next to the user's own in Kate's Snippets config"
+grep -q '^enabledRepositories=/home/me/my-snippets.xml$' "$H/.config/katerc" \
+    || die "the pack must not be ticked for typing completion (the user's own repositories stay)"
+# an install from 1.2 ticked the pack: apply takes that tick back once; a later tick of yours stays
+python3 - "$H/.local/state/kate-plusplus/state.json" <<'PY2'
+import json, sys
+s = json.load(open(sys.argv[1])); s.pop("snippets_unticked", None); json.dump(s, open(sys.argv[1], "w"))
+PY2
+sed -i "s#^enabledRepositories=.*#&,$H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml#" "$H/.config/katerc"
+run apply --yes
+grep -q '^enabledRepositories=/home/me/my-snippets.xml$' "$H/.config/katerc" || die "apply didn't untick 1.2's snippet pack"
+sed -i "s#^enabledRepositories=.*#&,$H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml#" "$H/.config/katerc"   # you tick it
+run apply --yes
+grep -q 'kate-plusplus.xml$' "$H/.config/katerc" || die "apply unticked the pack the user ticked"
 run uninstall --yes
 [[ -f $H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml ]] && die "uninstall left the snippet pack"
 grep -q '^enabledRepositories=/home/me/my-snippets.xml$' "$H/.config/katerc" \
