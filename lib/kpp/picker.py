@@ -127,8 +127,11 @@ def render_builtin(name: str, width: int = WIDTH) -> list[str] | None:
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "sample.py"
         f.write_text(SAMPLE_TEXT, encoding="utf-8")
-        r = subprocess.run([tool, "-f", "ansi", "-t", name, "-s", "Python", str(f)],
-                           capture_output=True, text=True)
+        try:
+            r = subprocess.run([tool, "-f", "ansi", "-t", name, "-s", "Python", str(f)],
+                               capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError, UnicodeError):
+            return None   # no preview for this theme; browsing goes on
     if r.returncode != 0 or not r.stdout:
         return None
     out = []

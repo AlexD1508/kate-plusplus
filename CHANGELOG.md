@@ -18,6 +18,9 @@ All notable changes to Kate++ are listed here. The format follows
   `apply` puts back what you had before 1.1.0 (or keeps a value you changed since).
 - The Language menu opens with <kbd>Alt</kbd>+<kbd>N</kbd>: <kbd>Alt</kbd>+<kbd>L</kbd> already belongs to
   *LSP Client*.
+- Font install hints are complete commands (Maple Mono: `yay -S maplemono-nf`, from the AUR).
+- `ligatures` and `smart-highlighting` warn about a typo and keep their default, like the other
+  switches, instead of quietly turning the feature off.
 - AUR package: 1.1.0, and it suggests the main Prettify formatters (jq, prettier, ruff,
   shfmt) as optional dependencies.
 
@@ -25,6 +28,17 @@ All notable changes to Kate++ are listed here. The format follows
 
 - Uninstall also removes the empty shortcut section Kate++ added to an existing Kate GUI
   file, so the file comes back exactly as it was.
+- `ligatures = false` is recognised even after Kate rewrites the font features in another
+  order, so turning ligatures back on and uninstalling still clean it up.
+- A snippet folder whose path contains a comma no longer breaks Kate's list of enabled
+  snippet repositories; uninstall also re-ticks a snippet file of yours that was enabled
+  before Kate++ replaced it.
+- Uninstall removes a folder Kate++ created once *all* files in it are restored (one shared
+  by two settings files was left behind empty).
+- Picking a theme keeps a symlinked `config.ini` (dotfiles) a symlink when it saves the choice.
+- The theme picker keeps working when the preview tool for Kate's own themes fails or hangs.
+- `doctor` no longer reports a Qt style as missing when its plugin file has a different name
+  (Kvantum's `kvantum-dark` lives in `libkvantum.so`).
 
 ## [1.1.0] — 2026-11-20
 

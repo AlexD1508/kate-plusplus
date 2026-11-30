@@ -1057,4 +1057,76 @@ run uninstall --yes
 grep -q '<!-- my note -->' "$FP" || die "uninstall deleted a comment you added inside Kate++'s entry"
 pass "your own content inside a Kate++ entry survives uninstall"
 
+# --- ligatures: Kate's own order, typos; fonts with and without fc-list (stubbed) ---
+H=$root/ligatures; mkdir -p "$H/.config" "$H/stub"
+run install --yes --profile generic --no-overlay
+cfg=$H/.config/kate-plusplus/config.ini
+sed -i 's/^ligatures = .*/ligatures = false/' "$cfg"
+run apply --yes
+sed -i 's/^Text Font Features=.*/Text Font Features=calt=0, dlig=0,liga=0/' "$H/.config/katerc"   # Kate rewrote it
+sed -i 's/^ligatures = .*/ligatures = true/' "$cfg"
+run apply --yes
+grep -q '^Text Font Features=' "$H/.config/katerc" && die "a reordered no-ligatures value wasn't recognised as Kate++'s"
+sed -i 's/^ligatures = .*/ligatures = tru/; s/^smart-highlighting = .*/smart-highlighting = flase/' "$cfg"
+out=$(env -i HOME="$H" PATH=/usr/bin:/bin KPP_TEST=1 ./bin/kate-plusplus apply --yes 2>&1)
+grep -q "ligatures = 'tru' isn't true or false" <<<"$out"            || die "a ligatures typo didn't warn"
+grep -q "smart-highlighting = 'flase' isn't true or false" <<<"$out" || die "a smart-highlighting typo didn't warn"
+grep -q '^Text Font Features=' "$H/.config/katerc" && die "a ligatures typo turned ligatures off"
+run uninstall --yes
+env -i HOME="$H" PATH=/usr/bin:/bin KPP_TEST=1 python3 - "$PWD/lib" "$H/stub" <<'PY2' || die "font, ligature, KConfig list or Qt style helpers"
+import os, sys
+sys.path.insert(0, sys.argv[1])
+from kpp import cli, core
+# fc-list stubbed: an installed alias resolves, a missing font warns and falls back
+fake = "JetBrains Mono\nIosevka\n"
+core.have = lambda c: c == "fc-list" or c == "kate"
+core.run = lambda *a, **k: core.subprocess.CompletedProcess(a, 0, fake, "")
+warned = []
+cli.warn = warned.append
+assert cli.resolve_font("iosevka") == "Iosevka"
+assert cli.resolve_font("maple") == "JetBrains Mono" and "yay -S maplemono-nf" in warned[-1], warned
+assert "sudo pacman -S" not in warned[-1]
+assert cli.resolve_font("Nope Sans") == "JetBrains Mono"
+# no fc-list: nothing can be checked, so the alias / name is trusted without a warning
+core.have = lambda c: False
+warned.clear()
+assert cli.resolve_font("maple") == "Maple Mono NF" and cli.resolve_font("Nope Sans") == "Nope Sans" and not warned
+# Kate++'s no-ligatures value in any order and spacing, and nothing else
+assert cli.is_no_ligatures("dlig=0, liga=0,calt=0") and not cli.is_no_ligatures("liga=0")
+assert not cli.is_no_ligatures(None) and not cli.is_no_ligatures("liga=1,calt=0,dlig=0")
+# KConfig lists: commas and backslashes inside items survive a round trip
+items = ["/a/b.xml", "/c,d/e.xml", "/x\\y.xml"]
+assert core.kconfig_list(core.kconfig_join(items)) == items
+assert core.kconfig_list("/a.xml,/b.xml") == ["/a.xml", "/b.xml"] and core.kconfig_list(None) == []
+# Qt style: a key whose plugin file has another name isn't reported missing; unknown keys aren't guessed
+cli.QT_STYLE_DIRS = (__import__("pathlib").Path(sys.argv[2]),)
+open(os.path.join(sys.argv[2], "libkvantum.so"), "w").close()
+os.environ["QT_QPA_PLATFORMTHEME"] = "qtengine"
+qd = cli.XDG_CONFIG / "qtengine"; qd.mkdir(parents=True, exist_ok=True)
+for style, missing in (("kvantum-dark", False), ("Darkly", True), ("SomeOtherStyle", False)):
+    (qd / "config.json").write_text('{"theme": {"style": "%s"}}' % style)
+    assert bool(cli.qt_style_problem()) == missing, style
+PY2
+pass "ligatures in any order, typos warn, font fallbacks (with/without fc-list), KConfig lists, Qt style keys"
+
+# --- a home folder with a comma: Kate's snippet list stays valid; uninstall re-ticks a file of yours ---
+H="$root/with,comma"; sd=$H/.local/share/ktexteditor_snippets/data; mkdir -p "$sd" "$H/.config"
+printf '<snippets name="mine"/>\n' > "$sd/kate-plusplus.xml"
+esc=${sd//,/\\\\,}   # KConfig writes a comma inside a list item as \\, on disk
+printf '[Snippets]\nenabledRepositories=/home/me/a.xml,%s/kate-plusplus.xml\n' "$esc" > "$H/.config/katerc"
+run install --yes --profile generic --no-overlay
+grep -qF "enabledRepositories=/home/me/a.xml,$esc/kate-plusplus.xml" "$H/.config/katerc" \
+    || die "the snippet list was rewritten wrongly for a path with a comma"
+
+python3 - "$H/.config/katerc" <<'PY2'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+open(p, "w").write(re.sub(r"(?m)^enabledRepositories=.*$", "enabledRepositories=/home/me/a.xml", t))
+PY2
+run uninstall --yes
+[[ $(cat "$sd/kate-plusplus.xml") == '<snippets name="mine"/>' ]] || die "uninstall didn't put back the user's snippet file"
+grep -qF "enabledRepositories=/home/me/a.xml,$esc/kate-plusplus.xml" "$H/.config/katerc" \
+    || die "uninstall didn't re-tick the user's own snippet file"
+pass "snippet list with a comma in the path; the user's own snippet file is enabled again on uninstall"
+
 echo "All sandbox tests passed."
