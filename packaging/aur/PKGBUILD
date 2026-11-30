@@ -1,7 +1,7 @@
 # Maintainer: AlexD1508 <https://github.com/AlexD1508>
 pkgname=kate-plusplus
-pkgver=1.1.0
-pkgrel=2
+pkgver=1.2.0
+pkgrel=1
 pkgdesc="Notepad++ comfort for Kate: session memory, Notepad++ shortcuts and tools, harmonised themes"
 arch=('any')
 url="https://github.com/AlexD1508/kate-plusplus"
@@ -18,7 +18,7 @@ optdepends=(
 )
 install=kate-plusplus.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('e9d0fcc91fa73ea098b49c5ce5b3a42225367159b0f06b7e64dff20eaea10fcd')
+sha256sums=('57dc3df680f2368c0d71f0dd2f046ad709061aebd05aa0639ebe580518de9d6a')
 
 package() {
   cd "$pkgname-$pkgver"
