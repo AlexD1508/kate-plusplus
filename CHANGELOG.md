@@ -25,6 +25,11 @@ All notable changes to Kate++ are listed here. The format follows
 
 - Uninstall also removes the empty shortcut section Kate++ added to an existing Kate GUI
   file, so the file comes back exactly as it was.
+- AUR package (1.1.0-2): it now includes the snippet pack, so `kate-plusplus install` from
+  the package no longer stops at the snippets step. CI checks that the package ships every
+  folder the code uses.
+- Uninstall only deletes the snippet pack when it is provably Kate++'s own and unedited;
+  anything else (e.g. edits after an interrupted install) is kept in the backups folder.
 
 ## [1.1.0] — 2026-11-20
 

@@ -1057,4 +1057,20 @@ run uninstall --yes
 grep -q '<!-- my note -->' "$FP" || die "uninstall deleted a comment you added inside Kate++'s entry"
 pass "your own content inside a Kate++ entry survives uninstall"
 
+# --- an install interrupted after backing up your snippet file (no hash saved), then edited:
+#     uninstall keeps the edit in backups and puts your earlier file back ---
+H=$root/snipinterrupted; sd=$H/.local/share/ktexteditor_snippets/data; mkdir -p "$sd"
+printf '<snippets name="mine"/>\n' > "$sd/kate-plusplus.xml"
+run install --yes --profile generic --no-overlay
+python3 - "$H/.local/state/kate-plusplus/state.json" <<'PY2'
+import json, sys
+p = sys.argv[1]; s = json.load(open(p)); s.pop("snippets_sha"); json.dump(s, open(p, "w"))
+PY2
+sed -i 's#</snippets>#<!-- edited after the interruption --></snippets>#' "$sd/kate-plusplus.xml"
+run uninstall --yes
+[[ $(cat "$sd/kate-plusplus.xml") == '<snippets name="mine"/>' ]] || die "uninstall didn't put back the user's earlier snippet file"
+grep -lq 'edited after the interruption' "$H"/.local/share/kate-plusplus/backups/snippets-edited-*.xml 2>/dev/null \
+    || die "uninstall lost edits made after an interrupted install"
+pass "snippet edits after an interrupted install are kept in backups"
+
 echo "All sandbox tests passed."
