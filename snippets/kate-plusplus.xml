@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Kate++ snippet pack. Type the name in Kate's Snippets panel or via completion
-     (Ctrl+Space). ${...} are fields you can Tab through. MIT licensed. -->
-<snippets name="Kate++" filetypes="*" authors="kate-plusplus contributors" license="MIT" namespace="">
+<!-- Kate++ snippet pack. Type kpp (e.g. kpp:date) or press Ctrl+Space to pick one, or use
+     Kate's Snippets panel. ${...} are fields you can Tab through. MIT licensed.
+     The kpp: namespace keeps the pack out of automatic completion while you write ordinary
+     text: with an empty namespace Kate offered snippets after any three letters and could
+     leave a stray snippet preview on screen. -->
+<snippets name="Kate++" filetypes="*" authors="kate-plusplus contributors" license="MIT" namespace="kpp">
  <script>
 function today() {
     var d = new Date();

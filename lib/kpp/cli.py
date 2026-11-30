@@ -552,7 +552,7 @@ def install_snippets(kate, state):
     repos = _enabled_repos(kate)
     if str(dst) not in repos:   # Kate lists checked repositories by path; keep the user's others
         _set_enabled_repos(kate, state, [*repos, str(dst)])
-    step("Snippets: date, datetime, todo, fixme, shebangs, lorem, md-table")
+    step("Snippets: type kpp for date, todo, fixme, shebangs, lorem, md-table")
 
 
 def remove_snippets(kate, state=None):
