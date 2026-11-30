@@ -1110,6 +1110,14 @@ assert cli.resolve_font("maple") == "Maple Mono NF" and cli.resolve_font("Nope S
 # Kate++'s no-ligatures value in any order and spacing, and nothing else
 assert cli.is_no_ligatures("dlig=0, liga=0,calt=0") and not cli.is_no_ligatures("liga=0")
 assert not cli.is_no_ligatures(None) and not cli.is_no_ligatures("liga=1,calt=0,dlig=0")
+assert cli.is_no_ligatures("liga = 0, calt=0 ,dlig =0")                              # spaces around =
+# Unicode line breaks stay escaped on disk, and a raw one in someone else's value isn't split
+odd = ["/a\u2028b.xml", "/c\x85d.xml", "/e\u2029f.xml"]
+rc = cli.XDG_CONFIG / "linebreaks-rc"; rc.parent.mkdir(parents=True, exist_ok=True)
+rc.write_text("[Other]\nNote=keep\u2028this\n", encoding="utf-8")
+core.merge_rc(rc, [("[Snippets]", "enabledRepositories", core.kconfig_join(odd))])
+assert core.read_rc_value(rc, "[Other]", "Note") == "keep\u2028this"
+assert core.kconfig_list(core.read_rc_value(rc, "[Snippets]", "enabledRepositories")) == odd
 # KConfig lists: commas and backslashes inside items survive a round trip
 items = ["/a/b.xml", "/c,d/e.xml", "/x\\y.xml"]
 assert core.kconfig_list(core.kconfig_join(items)) == items
