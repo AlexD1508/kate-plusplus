@@ -168,10 +168,12 @@ def missing_dirs(path: Path) -> list:
 def remove_empty_dirs(dirs):
     """Remove folders Kate++ created, deepest first, but only while they are empty."""
     for d in dirs or ():
+        if not Path(d).is_dir() or Path(d).is_symlink():
+            continue   # already gone (an earlier cleanup took it): try its parents
         try:
             Path(d).rmdir()
         except OSError:
-            break   # not empty (or already gone): leave it and its parents alone
+            break   # not empty: leave it and its parents alone
 
 
 def atomic_write(path: Path, text: str, mode=None):
@@ -504,7 +506,7 @@ def set_user_config(values: dict[tuple[str, str], str]):
                 lines += ["", f"[{section}]"]
                 insert_at = len(lines)
             lines.insert(insert_at, f"{key} = {value}")
-    atomic_write(USER_CONFIG, "\n".join(lines) + "\n")
+    atomic_write(USER_CONFIG.resolve(), "\n".join(lines) + "\n")   # a symlink stays a symlink
 
 
 # ----------------------------------------------------------------- install state
@@ -598,6 +600,75 @@ def read_rc_value(target: Path, group: str, key: str):
         elif current == group and "=" in line and line.split("=", 1)[0].strip() == key:
             return line.split("=", 1)[1].strip()
     return None
+
+
+_KC_UNESCAPE = {"s": b" ", "t": b"\t", "n": b"\n", "r": b"\r", "\\": b"\\"}
+
+
+def kconfig_unescape(raw: str) -> str:
+    """A value as stored in a KConfig file → the string KConfig reads (its printable escapes:
+    \\s \\t \\n \\r \\\\ and \\xHH bytes). Other escapes such as \\, stay for the list parser."""
+    data, out, i = raw.encode("utf-8", "surrogateescape"), bytearray(), 0
+    while i < len(data):
+        if data[i:i + 1] == b"\\" and i + 1 < len(data):
+            n = chr(data[i + 1])
+            if n in _KC_UNESCAPE:
+                out += _KC_UNESCAPE[n]
+                i += 2
+                continue
+            hexd = data[i + 2:i + 4].decode("ascii", "replace")
+            if n == "x" and len(hexd) == 2 and all(c in "0123456789abcdefABCDEF" for c in hexd):
+                out.append(int(hexd, 16))
+                i += 4
+                continue
+            out += data[i:i + 2]
+            i += 2
+            continue
+        out.append(data[i])
+        i += 1
+    return out.decode("utf-8", "surrogateescape")
+
+
+def kconfig_escape(value: str) -> str:
+    """The inverse of kconfig_unescape(), as KConfig writes a value."""
+    out = []
+    for i, c in enumerate(value):
+        if c == "\\":
+            out.append("\\\\")
+        elif c in "\t\n\r":
+            out.append({"\t": "\\t", "\n": "\\n", "\r": "\\r"}[c])
+        elif ord(c) < 0x20 or ord(c) == 0x7f:
+            out.append(f"\\x{ord(c):02x}")
+        elif c == " " and (i == 0 or not value[i:].strip(" ")):
+            out.append("\\s")   # leading and trailing spaces would be trimmed otherwise
+        else:
+            out.append(c)
+    return "".join(out)
+
+
+def kconfig_list(raw) -> list:
+    """A KConfig string list as stored in the file → its items: first the value's printable
+    escapes are undone, then the list is split at commas that aren't escaped ('a\\,b' is one
+    item 'a,b')."""
+    items, cur, escaped = [], [], False
+    for c in kconfig_unescape(raw or ""):
+        if escaped:
+            cur.append(c)
+            escaped = False
+        elif c == "\\":
+            escaped = True
+        elif c == ",":
+            items.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+    items.append("".join(cur))
+    return [x for x in items if x]
+
+
+def kconfig_join(items) -> str:
+    """The inverse of kconfig_list()."""
+    return kconfig_escape(",".join(x.replace("\\", "\\\\").replace(",", "\\,") for x in items))
 
 
 # ----------------------------------------------------------------- marked blocks

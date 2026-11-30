@@ -448,21 +448,33 @@ def remove_managed_katerc(kate, state=None):
         if rec not in old_keys:
             group, key = rec.split("\t", 1)
             changes.append((group, key, "@delete" if old is None else old))
-    if core.read_rc_value(kate.katerc, r, "Text Font Features") == NO_LIGATURES:
+    if is_no_ligatures(core.read_rc_value(kate.katerc, r, "Text Font Features")):
         recorded = records.get(f"{r}\tText Font Features")
         changes.append((r, "Text Font Features", recorded if recorded is not None else "@delete"))
     core.merge_rc(kate.katerc, changes)
 
 
-# friendly name → (installed family names to look for, package hint)
+# friendly name → (installed family names to look for, install command on Arch)
 FONT_ALIASES = {
-    "jetbrains-mono": (("JetBrainsMono Nerd Font", "JetBrains Mono", "JetBrainsMono NF"), "ttf-jetbrains-mono-nerd"),
-    "cascadia": (("CaskaydiaCove Nerd Font", "Cascadia Code", "Cascadia Mono"), "ttf-cascadia-code-nerd"),
-    "fira": (("FiraCode Nerd Font", "Fira Code", "Fira Mono"), "ttf-firacode-nerd"),
-    "iosevka": (("Iosevka Nerd Font", "Iosevka", "Iosevka Term"), "ttf-iosevka-nerd"),
-    "maple": (("Maple Mono NF", "Maple Mono"), "maplemono-nf (AUR)"),
+    "jetbrains-mono": (("JetBrainsMono Nerd Font", "JetBrains Mono", "JetBrainsMono NF"), "sudo pacman -S ttf-jetbrains-mono-nerd"),
+    "cascadia": (("CaskaydiaCove Nerd Font", "Cascadia Code", "Cascadia Mono"), "sudo pacman -S ttf-cascadia-code-nerd"),
+    "fira": (("FiraCode Nerd Font", "Fira Code", "Fira Mono"), "sudo pacman -S ttf-firacode-nerd"),
+    "iosevka": (("Iosevka Nerd Font", "Iosevka", "Iosevka Term"), "sudo pacman -S ttf-iosevka-nerd"),
+    "maple": (("Maple Mono NF", "Maple Mono"), "yay -S maplemono-nf  (AUR)"),
 }
 NO_LIGATURES = "liga=0,calt=0,dlig=0"
+
+
+def _features(value):
+    """'liga=0, calt=0' → {'liga': '0', 'calt': '0'} (None for a missing value)."""
+    if value is None:
+        return None
+    return dict((p.split("=", 1) + [""])[:2] for p in (s.strip() for s in value.split(",")) if p)
+
+
+def is_no_ligatures(value) -> bool:
+    """Kate++'s own no-ligatures value, in any order or spacing (Kate may rewrite it)."""
+    return _features(value) == _features(NO_LIGATURES)
 
 
 def resolve_font(value):
@@ -477,7 +489,7 @@ def resolve_font(value):
         found = core.installed_font(*alias[0])
         if found:
             return found
-        warn(f"font '{wanted}' isn't installed (Arch: sudo pacman -S {alias[1]}); using auto")
+        warn(f"font '{wanted}' isn't installed (Arch: {alias[1]}); using auto")
         return resolve_font("auto")
     found = core.installed_font(wanted)
     if found or not core.have("fc-list"):
@@ -494,8 +506,15 @@ def snippet_file(kate):
 
 
 def _enabled_repos(kate):
-    raw = core.read_rc_value(kate.katerc, SNIPPETS_GROUP, SNIPPETS_KEY) or ""
-    return [r for r in raw.split(",") if r]
+    return core.kconfig_list(core.read_rc_value(kate.katerc, SNIPPETS_GROUP, SNIPPETS_KEY))
+
+
+def _set_enabled_repos(kate, state, repos, *, record=True):
+    value = core.kconfig_join(repos) if repos else "@delete"
+    if record:
+        set_katerc(kate, state, [(SNIPPETS_GROUP, SNIPPETS_KEY, value)])
+    else:
+        core.merge_rc(kate.katerc, [(SNIPPETS_GROUP, SNIPPETS_KEY, value)])
 
 
 SNIPPETS_BEFORE = STATE_DIR / "snippets.before-kate-plusplus.xml"
@@ -531,7 +550,7 @@ def install_snippets(kate, state):
         core.save_state(state)
     repos = _enabled_repos(kate)
     if str(dst) not in repos:   # Kate lists checked repositories by path; keep the user's others
-        set_katerc(kate, state, [(SNIPPETS_GROUP, SNIPPETS_KEY, ",".join([*repos, str(dst)]))])
+        _set_enabled_repos(kate, state, [*repos, str(dst)])
     step("Snippets: date, datetime, todo, fixme, shebangs, lorem, md-table")
 
 
@@ -556,11 +575,15 @@ def remove_snippets(kate, state=None):
             kept = BACKUP_DIR / f"snippets-edited-{datetime.now():%Y%m%d-%H%M%S}.xml"
             shutil.move(str(dst), kept)     # a symlink is moved as a symlink
             info(f"Your edited snippet pack was kept: {kept}")
-    keep_entry = state.get("snippets_before_enabled", False)   # it was listed before Kate++
+    # listed before Kate++: the saved flag, or the recorded original list (installs made before
+    # lists were parsed as KConfig lists split a path with a comma and saved False)
+    original = state.get("katerc_before", {}).get(f"{SNIPPETS_GROUP}\t{SNIPPETS_KEY}")
+    keep_entry = state.get("snippets_before_enabled", False) or str(dst) in core.kconfig_list(original)
     repos = _enabled_repos(kate)
     if str(dst) in repos and not keep_entry:   # every path: the fallback uninstall relies on it
-        rest = [r for r in repos if r != str(dst)]
-        core.merge_rc(kate.katerc, [(SNIPPETS_GROUP, SNIPPETS_KEY, ",".join(rest) if rest else "@delete")])
+        _set_enabled_repos(kate, state, [r for r in repos if r != str(dst)], record=False)
+    elif keep_entry and before and str(dst) not in repos:   # their file comes back: so does its tick
+        _set_enabled_repos(kate, state, [*repos, str(dst)], record=False)
     if before:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(SNIPPETS_BEFORE), dst)   # moves a symlink as a symlink
@@ -642,11 +665,11 @@ def kate_settings(cfg, kate, theme_name, state):
         ("[General]", "Show Url Nav Bar", crumbs),
         ("[General]", "Show Symbol In Navigation Bar", crumbs),
     ]
-    if not cfg.flag("editor", "ligatures"):
+    if not cfg.strict_flag("editor", "ligatures"):
         settings.append((r, "Text Font Features", NO_LIGATURES))
-    elif core.read_rc_value(kate.katerc, r, "Text Font Features") == NO_LIGATURES:
+    elif is_no_ligatures(core.read_rc_value(kate.katerc, r, "Text Font Features")):
         settings.append((r, "Text Font Features", "@delete"))   # turn our own switch back off
-    if cfg.flag("editor", "smart-highlighting"):   # off: Kate's own LSP settings stay untouched
+    if cfg.strict_flag("editor", "smart-highlighting"):   # off: Kate's own LSP settings stay untouched
         settings += [(LSP, key, "true") for key in SMART_KEYS]
     if theme_name:
         settings += [(r, "Auto Color Theme Selection", "false"), (r, "Color Theme", theme_name)]
@@ -1249,6 +1272,10 @@ def do_restore(args):
 QT_STYLE_DIRS = (Path("/usr/lib/qt6/plugins/styles"), Path("/usr/lib64/qt6/plugins/styles"),
                  Path("/usr/lib/x86_64-linux-gnu/qt6/plugins/styles"))
 STYLE_HINTS = {"darkly": "yay -S darkly-qt6-git  (AUR; rebuild it after Qt updates, like quickshell)"}
+# style key (as qtengine names it) → the plugin file that provides it; a style key isn't always
+# its file's name (kvantum-dark lives in libkvantum.so), so unknown keys aren't guessed at
+STYLE_PLUGINS = {"darkly": "darkly", "breeze": "breeze", "oxygen": "oxygen", "lightly": "lightly",
+                 "kvantum": "kvantum", "kvantum-dark": "kvantum", "qt6ct-style": "qt6ct"}
 
 
 def qt_style_problem():
@@ -1261,8 +1288,11 @@ def qt_style_problem():
         return None
     if not isinstance(style, str) or not style or style.lower() in ("fusion", "windows"):
         return None
+    plugin = STYLE_PLUGINS.get(style.lower())
+    if plugin is None:
+        return None   # a style Kate++ doesn't know: no false alarm
     files = [f.name.lower() for d in QT_STYLE_DIRS if d.is_dir() for f in d.iterdir()]
-    if any(style.lower() in f for f in files):
+    if any(plugin in f for f in files):
         return None
     hint = STYLE_HINTS.get(style.lower(), "install that Qt style or pick another one in qtengine")
     return (f"Qt style '{style}' is configured but not installed, so Qt apps fall back to the "
@@ -1351,7 +1381,7 @@ def do_doctor(args):
         ok(f"{len(snaps)} snapshots, newest {_human(snaps[0].stat().st_mtime)}")
     elif cfg.flag("features", "backups"):
         meh("No snapshots yet")
-    if cfg.flag("editor", "smart-highlighting"):
+    if cfg.strict_flag("editor", "smart-highlighting"):
         found = [lang for cmds, lang, _ in LANGUAGE_SERVERS if any(server_installed(c) for c in cmds)]
         (ok if found else meh)("Smart highlighting on · language servers: "
                                + (", ".join(found) if found else "none installed yet"))
@@ -1434,6 +1464,12 @@ def _uninstall(args):
         finish_pending_uninstall(kate, state)
         return
     snap = make_backup(kate, force=True, label="before-uninstall")
+    # folders Kate++ created for files it restores below: each restore removes its own while
+    # empty, but a folder shared by two files only empties after both, so sweep again at the end
+    created_dirs = [d for rec in (*state.get("shortcuts_before", {}).values(),
+                                  *state.get("format_before", {}).values())
+                    if isinstance(rec, dict)   # an early build's flat record has none
+                    for d in [rec.get("dirs_created") or []] if d]
     remove_overlay()
     remove_systemd()
     restore_default_editor(state)
@@ -1473,6 +1509,8 @@ def _uninstall(args):
         step("Kate++ settings removed (no record of your earlier values was available)")
     core.merge_rc(kate.katerc, [(SNIPPETS_GROUP, SNIPPETS_KEY, "@delete" if repos_now is None else repos_now)])
     remove_snippets(kate, state)   # after any katerc restore, so a restored file can't re-enable it
+    for dirs in created_dirs:
+        core.remove_empty_dirs(dirs)
     if format_left:   # keep just those records (and the command), so a later uninstall can retry
         # written over state.json first, then everything else goes: the record is never absent
         core.save_state({"format_before": state["format_before"], "uninstall_pending": True})
