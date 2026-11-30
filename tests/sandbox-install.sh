@@ -626,6 +626,18 @@ printf '{"theme": {"style": "Darkly"}}' > "$H/.config/qtengine/config.json"
 printf '[Snippets]\nenabledRepositories=/home/me/my-snippets.xml\n' > "$H/.config/katerc"
 run install --yes --profile generic --no-overlay
 [[ -f $H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml ]] || die "snippet pack not installed"
+grep -q 'namespace="kpp"' "$H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml" \
+    || die "snippet pack without the kpp namespace (it would pop up while typing plain text)"
+# an unedited pack from 1.2.0 (empty namespace) is upgraded by apply
+pack=$H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml
+sed -i 's/namespace="kpp"/namespace=""/' "$pack"
+python3 - "$H/.local/state/kate-plusplus/state.json" "$pack" <<'PY2'
+import hashlib, json, sys
+s = json.load(open(sys.argv[1])); s["snippets_sha"] = hashlib.sha256(open(sys.argv[2], "rb").read()).hexdigest()
+json.dump(s, open(sys.argv[1], "w"))
+PY2
+run apply --yes
+grep -q 'namespace="kpp"' "$pack" || die "apply didn't upgrade an unedited 1.2.0 snippet pack"
 grep -q '^Text Font Features=' "$H/.config/katerc" && die "ligatures are on by default; no font features should be written"
 cfg=$H/.config/kate-plusplus/config.ini
 sed -i 's/^ligatures = .*/ligatures = false/; s/^font = .*/font = iosevka-not-installed-xyz/' "$cfg"
