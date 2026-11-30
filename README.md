@@ -310,7 +310,9 @@ Run `kate-plusplus` on its own for a small menu, or:
 font = jetbrains-mono   # auto · jetbrains-mono · cascadia · fira · iosevka · maple · or any installed family
 ligatures = true        # false shows => != -> as plain characters
 ```
-If a font isn't installed, Kate++ says so (with the Arch package to install) and falls back to `auto`.
+If a font isn't installed, Kate++ says so (with the Arch command to install it) and falls back to `auto`.
+Ligatures need a font that has them (JetBrains Mono, Cascadia Code, Fira Code, Iosevka and Maple
+Mono do) and a Kate built on Qt 6.7 or newer; otherwise both settings look the same.
 </details>
 
 <details>

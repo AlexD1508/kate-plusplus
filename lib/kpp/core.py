@@ -168,10 +168,12 @@ def missing_dirs(path: Path) -> list:
 def remove_empty_dirs(dirs):
     """Remove folders Kate++ created, deepest first, but only while they are empty."""
     for d in dirs or ():
+        if not Path(d).is_dir() or Path(d).is_symlink():
+            continue   # already gone (an earlier cleanup took it): try its parents
         try:
             Path(d).rmdir()
         except OSError:
-            break   # not empty (or already gone): leave it and its parents alone
+            break   # not empty: leave it and its parents alone
 
 
 def atomic_write(path: Path, text: str, mode=None):
@@ -504,7 +506,7 @@ def set_user_config(values: dict[tuple[str, str], str]):
                 lines += ["", f"[{section}]"]
                 insert_at = len(lines)
             lines.insert(insert_at, f"{key} = {value}")
-    atomic_write(USER_CONFIG, "\n".join(lines) + "\n")
+    atomic_write(USER_CONFIG.resolve(), "\n".join(lines) + "\n")   # a symlink stays a symlink
 
 
 # ----------------------------------------------------------------- install state
@@ -598,6 +600,31 @@ def read_rc_value(target: Path, group: str, key: str):
         elif current == group and "=" in line and line.split("=", 1)[0].strip() == key:
             return line.split("=", 1)[1].strip()
     return None
+
+
+def kconfig_list(raw) -> list:
+    """A KConfig string list as stored in the file → its items. KConfig escapes twice: an
+    item's backslashes and commas get a backslash ('a,b' → 'a\\,b'), then every backslash
+    of the value is doubled on disk ('a\\\\,b')."""
+    items, cur, escaped = [], [], False
+    for c in (raw or "").replace("\\\\", "\\"):   # undo the on-disk doubling first
+        if escaped:
+            cur.append(c)
+            escaped = False
+        elif c == "\\":
+            escaped = True
+        elif c == ",":
+            items.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+    items.append("".join(cur))
+    return [x for x in items if x]
+
+
+def kconfig_join(items) -> str:
+    """The inverse of kconfig_list()."""
+    return ",".join(x.replace("\\", "\\\\").replace(",", "\\,") for x in items).replace("\\", "\\\\")
 
 
 # ----------------------------------------------------------------- marked blocks
