@@ -119,8 +119,21 @@ def render(t: dict, width: int = WIDTH) -> list[str]:
     return lines
 
 
+_BUILTIN_CACHE: dict = {}       # (theme, width) → preview lines or None, for this session
+_highlighter_hung = False        # one timeout is enough: never wait on it again this session
+
+
 def render_builtin(name: str, width: int = WIDTH) -> list[str] | None:
-    """Kate's bundled themes via KSyntaxHighlighting's own ANSI output."""
+    """Kate's bundled themes via KSyntaxHighlighting's own ANSI output (cached, so moving
+    through the list never re-runs the highlighter, and a hung one costs a single wait)."""
+    key = (name, width)
+    if key not in _BUILTIN_CACHE:
+        _BUILTIN_CACHE[key] = None if _highlighter_hung else _render_builtin(name, width)
+    return _BUILTIN_CACHE[key]
+
+
+def _render_builtin(name: str, width: int) -> list[str] | None:
+    global _highlighter_hung
     tool = next((t for t in ("ksyntaxhighlighter6", "kate-syntax-highlighter") if core.have(t)), None)
     if not tool:
         return None
@@ -130,6 +143,9 @@ def render_builtin(name: str, width: int = WIDTH) -> list[str] | None:
         try:
             r = subprocess.run([tool, "-f", "ansi", "-t", name, "-s", "Python", str(f)],
                                capture_output=True, text=True, timeout=5)
+        except subprocess.TimeoutExpired:
+            _highlighter_hung = True
+            return None   # no previews of Kate's own themes this session; browsing goes on
         except (OSError, subprocess.SubprocessError, UnicodeError):
             return None   # no preview for this theme; browsing goes on
     if r.returncode != 0 or not r.stdout:

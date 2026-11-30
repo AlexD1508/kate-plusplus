@@ -1114,6 +1114,10 @@ assert not cli.is_no_ligatures(None) and not cli.is_no_ligatures("liga=1,calt=0,
 items = ["/a/b.xml", "/c,d/e.xml", "/x\\y.xml"]
 assert core.kconfig_list(core.kconfig_join(items)) == items
 assert core.kconfig_list("/a.xml,/b.xml") == ["/a.xml", "/b.xml"] and core.kconfig_list(None) == []
+assert core.kconfig_list("/home/me/a\\tx.xml") == ["/home/me/a\tx.xml"]           # KConfig's \t escape
+assert core.kconfig_list("/caf\\xc3\\xa9.xml") == ["/café.xml"]                     # and \xHH bytes
+for odd in (["/a\tb.xml"], [" lead.xml", "trail.xml "]):
+    assert core.kconfig_list(core.kconfig_join(odd)) == odd, odd
 # Qt style: a key whose plugin file has another name isn't reported missing; unknown keys aren't guessed
 cli.QT_STYLE_DIRS = (__import__("pathlib").Path(sys.argv[2]),)
 open(os.path.join(sys.argv[2], "libkvantum.so"), "w").close()
@@ -1138,6 +1142,16 @@ python3 - "$H/.config/katerc" <<'PY2'
 import re, sys
 p = sys.argv[1]; t = open(p).read()
 open(p, "w").write(re.sub(r"(?m)^enabledRepositories=.*$", "enabledRepositories=/home/me/a.xml", t))
+PY2
+# an install from before lists were parsed (it split the path at the comma) saved False:
+# the recorded original list still says the user's file was enabled, and that wins
+# (it added its entry again and recorded the original list, which held the user's file)
+python3 - "$H/.local/state/kate-plusplus/state.json" "/home/me/a.xml,$esc/kate-plusplus.xml" <<'PY2'
+import json, sys
+p = sys.argv[1]; s = json.load(open(p))
+s["katerc_before"]["[Snippets]\tenabledRepositories"] = sys.argv[2]
+s["snippets_before_enabled"] = False
+json.dump(s, open(p, "w"))
 PY2
 run uninstall --yes
 [[ $(cat "$sd/kate-plusplus.xml") == '<snippets name="mine"/>' ]] || die "uninstall didn't put back the user's snippet file"

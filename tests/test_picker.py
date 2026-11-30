@@ -187,5 +187,34 @@ class PickerTest(unittest.TestCase):
             self.assertIsNone(picker.pick_list(items, "auto"))
 
 
+class BuiltinPreviewTest(unittest.TestCase):
+    """A hung or slow highlighter must not stall browsing: previews are cached per session,
+    and after one timeout the highlighter isn't called again."""
+
+    def setUp(self):
+        picker._BUILTIN_CACHE.clear()
+        picker._highlighter_hung = False
+
+    tearDown = setUp
+
+    def test_hung_highlighter_costs_one_timeout(self):
+        hang = mock.Mock(side_effect=picker.subprocess.TimeoutExpired("ksyntaxhighlighter6", 5))
+        with mock.patch.object(core, "have", return_value=True), \
+                mock.patch.object(picker.subprocess, "run", hang):
+            for name in ("Breeze Dark", "Dracula", "Breeze Dark", "Solarized Light"):
+                self.assertIsNone(picker.render_builtin(name))
+        self.assertEqual(hang.call_count, 1)
+
+    def test_preview_is_cached_per_theme(self):
+        done = picker.subprocess.CompletedProcess([], 0, "line\n", "")
+        run = mock.Mock(return_value=done)
+        with mock.patch.object(core, "have", return_value=True), \
+                mock.patch.object(picker.subprocess, "run", run):
+            first = picker.render_builtin("Breeze Dark")
+            self.assertEqual(picker.render_builtin("Breeze Dark"), first)
+            picker.render_builtin("Dracula")
+        self.assertEqual(run.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

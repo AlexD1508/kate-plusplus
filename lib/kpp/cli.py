@@ -575,7 +575,10 @@ def remove_snippets(kate, state=None):
             kept = BACKUP_DIR / f"snippets-edited-{datetime.now():%Y%m%d-%H%M%S}.xml"
             shutil.move(str(dst), kept)     # a symlink is moved as a symlink
             info(f"Your edited snippet pack was kept: {kept}")
-    keep_entry = state.get("snippets_before_enabled", False)   # it was listed before Kate++
+    # listed before Kate++: the saved flag, or the recorded original list (installs made before
+    # lists were parsed as KConfig lists split a path with a comma and saved False)
+    original = state.get("katerc_before", {}).get(f"{SNIPPETS_GROUP}\t{SNIPPETS_KEY}")
+    keep_entry = state.get("snippets_before_enabled", False) or str(dst) in core.kconfig_list(original)
     repos = _enabled_repos(kate)
     if str(dst) in repos and not keep_entry:   # every path: the fallback uninstall relies on it
         _set_enabled_repos(kate, state, [r for r in repos if r != str(dst)], record=False)

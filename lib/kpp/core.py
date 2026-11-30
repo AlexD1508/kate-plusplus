@@ -602,12 +602,56 @@ def read_rc_value(target: Path, group: str, key: str):
     return None
 
 
+_KC_UNESCAPE = {"s": b" ", "t": b"\t", "n": b"\n", "r": b"\r", "\\": b"\\"}
+
+
+def kconfig_unescape(raw: str) -> str:
+    """A value as stored in a KConfig file → the string KConfig reads (its printable escapes:
+    \\s \\t \\n \\r \\\\ and \\xHH bytes). Other escapes such as \\, stay for the list parser."""
+    data, out, i = raw.encode("utf-8", "surrogateescape"), bytearray(), 0
+    while i < len(data):
+        if data[i:i + 1] == b"\\" and i + 1 < len(data):
+            n = chr(data[i + 1])
+            if n in _KC_UNESCAPE:
+                out += _KC_UNESCAPE[n]
+                i += 2
+                continue
+            hexd = data[i + 2:i + 4].decode("ascii", "replace")
+            if n == "x" and len(hexd) == 2 and all(c in "0123456789abcdefABCDEF" for c in hexd):
+                out.append(int(hexd, 16))
+                i += 4
+                continue
+            out += data[i:i + 2]
+            i += 2
+            continue
+        out.append(data[i])
+        i += 1
+    return out.decode("utf-8", "surrogateescape")
+
+
+def kconfig_escape(value: str) -> str:
+    """The inverse of kconfig_unescape(), as KConfig writes a value."""
+    out = []
+    for i, c in enumerate(value):
+        if c == "\\":
+            out.append("\\\\")
+        elif c in "\t\n\r":
+            out.append({"\t": "\\t", "\n": "\\n", "\r": "\\r"}[c])
+        elif ord(c) < 0x20 or ord(c) == 0x7f:
+            out.append(f"\\x{ord(c):02x}")
+        elif c == " " and (i == 0 or not value[i:].strip(" ")):
+            out.append("\\s")   # leading and trailing spaces would be trimmed otherwise
+        else:
+            out.append(c)
+    return "".join(out)
+
+
 def kconfig_list(raw) -> list:
-    """A KConfig string list as stored in the file → its items. KConfig escapes twice: an
-    item's backslashes and commas get a backslash ('a,b' → 'a\\,b'), then every backslash
-    of the value is doubled on disk ('a\\\\,b')."""
+    """A KConfig string list as stored in the file → its items: first the value's printable
+    escapes are undone, then the list is split at commas that aren't escaped ('a\\,b' is one
+    item 'a,b')."""
     items, cur, escaped = [], [], False
-    for c in (raw or "").replace("\\\\", "\\"):   # undo the on-disk doubling first
+    for c in kconfig_unescape(raw or ""):
         if escaped:
             cur.append(c)
             escaped = False
@@ -624,7 +668,7 @@ def kconfig_list(raw) -> list:
 
 def kconfig_join(items) -> str:
     """The inverse of kconfig_list()."""
-    return ",".join(x.replace("\\", "\\\\").replace(",", "\\,") for x in items).replace("\\", "\\\\")
+    return kconfig_escape(",".join(x.replace("\\", "\\\\").replace(",", "\\,") for x in items))
 
 
 # ----------------------------------------------------------------- marked blocks
