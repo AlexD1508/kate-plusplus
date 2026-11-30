@@ -6,6 +6,8 @@ All notable changes to Kate++ are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-30
+
 ### Added
 
 - **Prettify button** on the toolbar, next to Undo / Redo (same as Ctrl+Alt+Shift+B). Kate++
@@ -21,8 +23,8 @@ All notable changes to Kate++ are listed here. The format follows
 - Font install hints are complete commands (Maple Mono: `yay -S maplemono-nf`, from the AUR).
 - `ligatures` and `smart-highlighting` warn about a typo and keep their default, like the other
   switches, instead of quietly turning the feature off.
-- AUR package: 1.1.0, and it suggests the main Prettify formatters (jq, prettier, ruff,
-  shfmt) as optional dependencies.
+- AUR package: it suggests the main Prettify formatters (jq, prettier, ruff, shfmt) as
+  optional dependencies.
 
 ### Fixed
 
@@ -33,7 +35,8 @@ All notable changes to Kate++ are listed here. The format follows
   folder the code uses.
 - Uninstall only deletes the snippet pack when it is provably Kate++'s own and unedited;
   anything else (e.g. edits after an interrupted install) is kept in the backups folder. A
-  snippet file Kate++ never installed or replaced stays where it is, untouched.
+  snippet file Kate++ never installed or replaced stays where it is (unless it is an exact
+  copy of Kate++'s own pack, which uninstall removes like the pack itself).
 - `ligatures = false` is recognised even after Kate rewrites the font features in another
   order or spacing, so turning ligatures back on and uninstalling still clean it up.
 - A snippet folder whose path contains a comma no longer breaks Kate's list of enabled
@@ -45,6 +48,8 @@ All notable changes to Kate++ are listed here. The format follows
 - The theme picker keeps working when the preview tool for Kate's own themes fails or hangs.
 - `doctor` no longer reports a Qt style as missing when its plugin file has a different name
   (Kvantum's `kvantum-dark` lives in `libkvantum.so`).
+- Kate settings are read and written line by line exactly as Kate does it: a value holding an
+  unusual Unicode line break (U+2028 and similar) is no longer cut short or split.
 
 ## [1.1.0] — 2026-11-20
 
@@ -168,7 +173,8 @@ First release.
   doctor, update, uninstall.
 - Native and Flatpak Kate support; one-line installer; AUR package.
 
-[Unreleased]: https://github.com/AlexD1508/kate-plusplus/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/AlexD1508/kate-plusplus/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.1.0
 [1.0.1]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.0.1
 [1.0.0]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.0.0
