@@ -543,7 +543,7 @@ def remove_snippets(kate, state=None):
     dst = snippet_file(kate)
     last = state.get("snippets_sha")
     before = os.path.lexists(SNIPPETS_BEFORE)
-    pack_sha = hashlib.sha256((REPO / "snippets/kate-plusplus.xml").read_bytes()).hexdigest()
+    pack_sha = _sha(REPO / "snippets/kate-plusplus.xml")   # None if the pack is missing: uninstall goes on
     if os.path.lexists(dst) and last is None and not before and _sha(dst) != pack_sha:
         return                              # not ours: never installed or replaced by Kate++
     if os.path.lexists(dst) and last is not None and _sha(dst) != last:

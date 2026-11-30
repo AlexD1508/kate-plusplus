@@ -5,12 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 shipped=$(grep -oP '^\s*cp -r \K[^"]+' packaging/aur/PKGBUILD)
 missing=0
-for dir in $(grep -ohP 'REPO / "\K[^"/]+' lib/kpp/*.py | sort -u); do
+while read -r dir; do
     [[ $dir == .git ]] && continue          # `update` checks for a git checkout; packages have none
     if ! grep -qw -- "$dir" <<<"$shipped"; then
         printf '  \033[31m✗\033[0m %s is used by the code but not copied by packaging/aur/PKGBUILD\n' "$dir"
         missing=1
     fi
-done
+done < <(grep -ohP 'REPO / "\K[^"/]+' lib/kpp/*.py | sort -u)
 [[ $missing == 0 ]] && printf '  \033[32m✓\033[0m the AUR package ships every folder the code uses\n'
 exit "$missing"
