@@ -536,9 +536,10 @@ def install_snippets(kate, state):
 
 
 def remove_snippets(kate, state=None):
-    """Uninstall: an untouched pack is removed, an edited one is moved to the backups folder
-    (which uninstall keeps), and a file that existed before Kate++ is put back. A file
-    Kate++ has no record of owning is left alone, with its repository entry."""
+    """Uninstall: an untouched pack is removed, an edited one (or one whose ownership can't be
+    proven, e.g. after an interrupted install) is moved to the backups folder (which uninstall
+    keeps), and a file that existed before Kate++ is put back. A file Kate++ has no record of
+    owning is left alone, with its repository entry."""
     state = state or {}
     dst = snippet_file(kate)
     last = state.get("snippets_sha")
@@ -546,13 +547,15 @@ def remove_snippets(kate, state=None):
     pack_sha = _sha(REPO / "snippets/kate-plusplus.xml")   # None if the pack is missing: uninstall goes on
     if os.path.lexists(dst) and last is None and not before and (pack_sha is None or _sha(dst) != pack_sha):
         return                              # not ours: never installed or replaced by Kate++
-    if os.path.lexists(dst) and last is not None and _sha(dst) != last:
-        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-        kept = BACKUP_DIR / f"snippets-edited-{datetime.now():%Y%m%d-%H%M%S}.xml"
-        shutil.move(str(dst), kept)
-        info(f"Your edited snippet pack was kept: {kept}")
-    elif os.path.lexists(dst):
-        dst.unlink()
+    if os.path.lexists(dst):
+        current = _sha(dst)
+        if current is not None and current in {last, pack_sha} - {None}:
+            dst.unlink()                    # provably Kate++'s own, unedited pack
+        else:                               # edited, or ownership unknown: never delete it
+            BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+            kept = BACKUP_DIR / f"snippets-edited-{datetime.now():%Y%m%d-%H%M%S}.xml"
+            shutil.move(str(dst), kept)     # a symlink is moved as a symlink
+            info(f"Your edited snippet pack was kept: {kept}")
     keep_entry = state.get("snippets_before_enabled", False)   # it was listed before Kate++
     repos = _enabled_repos(kate)
     if str(dst) in repos and not keep_entry:   # every path: the fallback uninstall relies on it
