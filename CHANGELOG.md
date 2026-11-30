@@ -32,9 +32,10 @@ All notable changes to Kate++ are listed here. The format follows
   the package no longer stops at the snippets step. CI checks that the package ships every
   folder the code uses.
 - Uninstall only deletes the snippet pack when it is provably Kate++'s own and unedited;
-  anything else (e.g. edits after an interrupted install) is kept in the backups folder.
+  anything else (e.g. edits after an interrupted install) is kept in the backups folder. A
+  snippet file Kate++ never installed or replaced stays where it is, untouched.
 - `ligatures = false` is recognised even after Kate rewrites the font features in another
-  order, so turning ligatures back on and uninstalling still clean it up.
+  order or spacing, so turning ligatures back on and uninstalling still clean it up.
 - A snippet folder whose path contains a comma no longer breaks Kate's list of enabled
   snippet repositories; uninstall also re-ticks a snippet file of yours that was enabled
   before Kate++ replaced it.

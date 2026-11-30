@@ -466,10 +466,11 @@ NO_LIGATURES = "liga=0,calt=0,dlig=0"
 
 
 def _features(value):
-    """'liga=0, calt=0' → {'liga': '0', 'calt': '0'} (None for a missing value)."""
+    """'liga=0, calt = 0' → {'liga': '0', 'calt': '0'} (None for a missing value)."""
     if value is None:
         return None
-    return dict((p.split("=", 1) + [""])[:2] for p in (s.strip() for s in value.split(",")) if p)
+    pairs = ((p.split("=", 1) + [""])[:2] for p in (s.strip() for s in value.split(",")) if p)
+    return {k.strip(): v.strip() for k, v in pairs}
 
 
 def is_no_ligatures(value) -> bool:

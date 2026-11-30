@@ -549,9 +549,18 @@ def read_settings_ini(path: Path):
     return out
 
 
+def rc_lines(text: str) -> list:
+    """Lines of a KConfig file. KConfig only breaks lines at \n (a \r before it is dropped);
+    str.splitlines() would also split at U+2028, U+0085, \f … inside a value and damage it."""
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return [l[:-1] if l.endswith("\r") else l for l in lines]
+
+
 def merge_rc(target: Path, settings, mode=0o600):
     """Set/delete individual keys in a KConfig file, leaving everything else as-is."""
-    lines = target.read_text(encoding="utf-8").splitlines() if target.exists() else []
+    lines = rc_lines(target.read_text(encoding="utf-8")) if target.exists() else []
     for group, key, value in settings:
         start = next((i + 1 for i, l in enumerate(lines) if l.strip() == group), None)
         if start is None:
@@ -594,7 +603,7 @@ def read_rc_value(target: Path, group: str, key: str):
     if not target.exists():
         return None
     current = None
-    for line in target.read_text(encoding="utf-8").splitlines():
+    for line in rc_lines(target.read_text(encoding="utf-8")):
         if _GROUP.match(line):
             current = line.strip()
         elif current == group and "=" in line and line.split("=", 1)[0].strip() == key:
@@ -639,6 +648,8 @@ def kconfig_escape(value: str) -> str:
             out.append({"\t": "\\t", "\n": "\\n", "\r": "\\r"}[c])
         elif ord(c) < 0x20 or ord(c) == 0x7f:
             out.append(f"\\x{ord(c):02x}")
+        elif c in "\x85\u2028\u2029":   # Unicode line breaks: as their UTF-8 bytes, like KConfig
+            out.append("".join(f"\\x{b:02x}" for b in c.encode("utf-8")))
         elif c == " " and (i == 0 or not value[i:].strip(" ")):
             out.append("\\s")   # leading and trailing spaces would be trimmed otherwise
         else:
