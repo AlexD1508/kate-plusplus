@@ -1,7 +1,7 @@
 # Maintainer: AlexD1508 <https://github.com/AlexD1508>
 pkgname=kate-plusplus
 pkgver=1.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Notepad++ comfort for Kate: session memory, Notepad++ shortcuts and tools, harmonised themes"
 arch=('any')
 url="https://github.com/AlexD1508/kate-plusplus"
@@ -23,7 +23,7 @@ sha256sums=('e9d0fcc91fa73ea098b49c5ce5b3a42225367159b0f06b7e64dff20eaea10fcd')
 package() {
   cd "$pkgname-$pkgver"
   install -d "$pkgdir/usr/share/$pkgname"
-  cp -r bin lib config shortcuts kate-scripts hyprland desktop systemd assets "$pkgdir/usr/share/$pkgname/"
+  cp -r bin lib config shortcuts snippets kate-scripts hyprland desktop systemd assets "$pkgdir/usr/share/$pkgname/"
   find "$pkgdir/usr/share/$pkgname/assets" -type f ! -name icon.svg -delete   # README images aren't needed at runtime
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<'SH'
 #!/bin/sh

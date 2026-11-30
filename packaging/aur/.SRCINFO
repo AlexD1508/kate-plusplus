@@ -1,7 +1,7 @@
 pkgbase = kate-plusplus
 	pkgdesc = Notepad++ comfort for Kate: session memory, Notepad++ shortcuts and tools, harmonised themes
 	pkgver = 1.1.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/AlexD1508/kate-plusplus
 	install = kate-plusplus.install
 	arch = any

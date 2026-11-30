@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Every top-level folder the code reads (REPO / "folder/...") must be copied by the AUR package,
+# or a packaged install fails where a git checkout works.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shipped=$(grep -oP '^\s*cp -r \K[^"]+' packaging/aur/PKGBUILD)
+missing=0
+for dir in $(grep -ohP 'REPO / "\K[^"/]+' lib/kpp/*.py | sort -u); do
+    [[ $dir == .git ]] && continue          # `update` checks for a git checkout; packages have none
+    if ! grep -qw -- "$dir" <<<"$shipped"; then
+        printf '  \033[31m✗\033[0m %s is used by the code but not copied by packaging/aur/PKGBUILD\n' "$dir"
+        missing=1
+    fi
+done
+[[ $missing == 0 ]] && printf '  \033[32m✓\033[0m the AUR package ships every folder the code uses\n'
+exit "$missing"
