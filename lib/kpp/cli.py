@@ -555,11 +555,19 @@ def install_snippets(kate, state):
     # touches that tick again. Versions up to 1.2 ticked it: take that tick back, once.
     if not state.get("snippets_unticked"):
         repos = _enabled_repos(kate)
-        if str(dst) in repos and not state.get("snippets_before_enabled"):
+        if str(dst) in repos and not _ticked_before_kpp(state, dst):
             _set_enabled_repos(kate, state, [r for r in repos if r != str(dst)], record=False)
         state["snippets_unticked"] = True
         core.save_state(state)
     step("Snippets: date, todo, fixme, shebangs, lorem, md-table (in Kate's Snippets panel)")
+
+
+def _ticked_before_kpp(state, dst) -> bool:
+    """Was the file at the pack's path ticked before Kate++? The saved flag, or the recorded
+    original list (installs made before lists were parsed as KConfig lists split a path
+    with a comma and saved False)."""
+    original = state.get("katerc_before", {}).get(f"{SNIPPETS_GROUP}\t{SNIPPETS_KEY}")
+    return bool(state.get("snippets_before_enabled")) or str(dst) in core.kconfig_list(original)
 
 
 def remove_snippets(kate, state=None):
@@ -583,10 +591,7 @@ def remove_snippets(kate, state=None):
             kept = BACKUP_DIR / f"snippets-edited-{datetime.now():%Y%m%d-%H%M%S}.xml"
             shutil.move(str(dst), kept)     # a symlink is moved as a symlink
             info(f"Your edited snippet pack was kept: {kept}")
-    # listed before Kate++: the saved flag, or the recorded original list (installs made before
-    # lists were parsed as KConfig lists split a path with a comma and saved False)
-    original = state.get("katerc_before", {}).get(f"{SNIPPETS_GROUP}\t{SNIPPETS_KEY}")
-    keep_entry = state.get("snippets_before_enabled", False) or str(dst) in core.kconfig_list(original)
+    keep_entry = _ticked_before_kpp(state, dst)   # it was listed before Kate++
     repos = _enabled_repos(kate)
     if str(dst) in repos and not keep_entry:   # every path: the fallback uninstall relies on it
         _set_enabled_repos(kate, state, [r for r in repos if r != str(dst)], record=False)

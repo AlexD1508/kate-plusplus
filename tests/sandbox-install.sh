@@ -1168,6 +1168,19 @@ printf '[Snippets]\nenabledRepositories=/home/me/a.xml,%s/kate-plusplus.xml\n' "
 run install --yes --profile generic --no-overlay
 grep -qF "enabledRepositories=/home/me/a.xml,$esc/kate-plusplus.xml" "$H/.config/katerc" \
     || die "the snippet list was rewritten wrongly for a path with a comma"
+# a 1.2 install here saved snippets_before_enabled=False (its parser split the path): the
+# one-time untick must still keep the tick the user had before Kate++ (the recorded list says so)
+python3 - "$H/.local/state/kate-plusplus/state.json" "/home/me/a.xml,$esc/kate-plusplus.xml" <<'PY2'
+import json, sys
+p = sys.argv[1]; s = json.load(open(p))
+s["katerc_before"]["[Snippets]\tenabledRepositories"] = sys.argv[2]
+s["snippets_before_enabled"] = False
+s.pop("snippets_unticked", None)
+json.dump(s, open(p, "w"))
+PY2
+run apply --yes
+grep -qF "enabledRepositories=/home/me/a.xml,$esc/kate-plusplus.xml" "$H/.config/katerc" \
+    || die "the one-time untick removed a tick the user had before Kate++"
 
 python3 - "$H/.config/katerc" <<'PY2'
 import re, sys
