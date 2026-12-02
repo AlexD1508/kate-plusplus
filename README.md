@@ -33,7 +33,7 @@ Close Kate with unsaved notes and nothing asks you anything. Open it again next 
 
 <img src="assets/session.webp" width="100%" alt="A note is typed into a new tab, Kate is closed without a save prompt, and on reopening the note is still there">
 
-<sub>Plus automatic safety snapshots every 10 minutes, so even a crash or a power cut can't eat a note.</sub>
+<sub>Plus a safety snapshot every 10 minutes and Kate's own recovery files, so a crash or a power cut costs you minutes at most, never the note.</sub>
 
 ### 🔤 Every language, A to Z
 
@@ -62,7 +62,7 @@ Kate++ themes follow your **Caelestia wallpaper** or **KDE Plasma** colours live
 - ✂️ **A snippet pack** in Kate's Snippets panel: `date`, `todo`, `fixme`, shebangs, `lorem`, a Markdown table. One click inserts; nothing pops up while you write.
 - 🗺️ **The Notepad++ layout.** Unlimited tabs, a document map, breadcrumbs above the text, and side panels for the function list, your folder, Markdown preview and bookmarks. Plus colour swatches and rainbow brackets.
 - 🔬 **Smarter highlighting** with a language server: colours by meaning, inline hints, hover docs and error underlines. [More below](#-smarter-highlighting).
-- 💾 **Auto-save, if you want it.** Save when Kate loses focus, or a few seconds after you stop typing. [How](#-faq)
+- 💾 **Auto-save, if you want it.** Save whenever you click away from the text (another app, the find bar, the file tree), or a few seconds after you stop typing. [How](#-faq)
 - 🪄 **A pop-up notepad** on <kbd>Super</kbd>+<kbd>J</kbd> for Caelestia + Hyprland (opt-in): a floating notepad over whatever you're doing, with its own remembered tabs.
 
 <br>

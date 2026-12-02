@@ -6,13 +6,14 @@ All notable changes to Kate++ are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-02
+
 ### Changed
 
 - **README redesign:** sharper, smoother animations (animated WebP from real Kate windows at
   1.5×, captions sized to their text), a highlights section with one picture per idea, and a
   tidier layout. `tools/make-animations.py` replaces the two GIF scripts; `tools/README.md`
   explains the media tools.
-- AUR package: 1.2.0.
 - The snippet pack lives in Kate's **Snippets panel** (one click to insert) and is no longer
   ticked for typing completion. Tick it in the panel to get its snippets while typing, as
   `kpp:date`, `kpp:todo`, …; Kate++ leaves that choice alone.
@@ -23,8 +24,8 @@ All notable changes to Kate++ are listed here. The format follows
   preview on screen: Kate's completion offered the pack after any three letters and could
   leave its preview stuck. `apply` unticks the pack once for existing installs (a file at that
   path you had ticked before installing Kate++ stays ticked: untick it in the Snippets panel
-  if you'd rather not have the pop-ups). Your edited
-  pack is kept as it is; reset it by deleting it and running `kate-plusplus apply`.
+  if you'd rather not have the pop-ups). Your edited pack is kept as it is; reset it by
+  deleting it and running `kate-plusplus apply`.
 
 ## [1.2.0] — 2026-11-30
 
@@ -193,7 +194,8 @@ First release.
   doctor, update, uninstall.
 - Native and Flatpak Kate support; one-line installer; AUR package.
 
-[Unreleased]: https://github.com/AlexD1508/kate-plusplus/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/AlexD1508/kate-plusplus/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.2.1
 [1.2.0]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.1.0
 [1.0.1]: https://github.com/AlexD1508/kate-plusplus/releases/tag/v1.0.1
