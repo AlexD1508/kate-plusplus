@@ -17,7 +17,9 @@ The shortcuts your fingers already know. Colours that match your desktop.
 
 <br>
 
-<img src="assets/hero.webp" width="100%" alt="Stock Kate wiping over to Kate++: function list, Prettify button, breadcrumbs and matching colours">
+<img src="assets/hero.webp" width="100%" alt="Kate++ next to stock Kate: function list, Prettify button, breadcrumbs and matching colours">
+
+<br>
 
 **[Install](#-install)** &nbsp;·&nbsp; **[Highlights](#-highlights)** &nbsp;·&nbsp; **[Themes](#-themes)** &nbsp;·&nbsp; **[Shortcuts](#%EF%B8%8F-shortcuts)** &nbsp;·&nbsp; **[FAQ](#-faq)**
 

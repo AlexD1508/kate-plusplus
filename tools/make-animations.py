@@ -193,7 +193,8 @@ def save(frames, name: str):
 def hero(shots: Path):
     before = captioned(load(shots / "stock.png"), "Stock Kate", "#9aa4b2", side="left")
     after = captioned(load(shots / "kpp.png"), "Kate++", ACCENT)
-    save([(before, 1900), *wipe(before, after), (after, 3200), *wipe(before, after, leftward=False)],
+    # opens on Kate++ (the still people see first), then shows where it came from
+    save([(after, 2600), *wipe(after, before, leftward=False), (before, 1700), *wipe(before, after)],
          "hero.webp")
 
 

@@ -93,6 +93,18 @@ def card(work, slug, label, theme):
             f'<div class="code">{"".join(rows)}</div></div>')
 
 
+def round_corners(path: Path, radius_ratio: float = 0.012):
+    """Transparent rounded corners, like the README animations (needs Pillow)."""
+    from PIL import Image, ImageDraw
+    img = Image.open(path).convert("RGBA")
+    w, h = img.size
+    r, s = round(w * radius_ratio), 4
+    mask = Image.new("L", (w * s, h * s), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w * s - 1, h * s - 1), radius=r * s, fill=255)
+    img.putalpha(mask.resize((w, h), Image.LANCZOS))
+    img.save(path, optimize=True)
+
+
 def main():
     for tool in ("ksyntaxhighlighter6", "firefox", "magick"):
         if not shutil.which(tool):
@@ -123,6 +135,7 @@ def main():
             subprocess.run(["magick", str(raw), "-bordercolor", "#0d1117", "-border", "1", "-fuzz", "2%",
                             "-trim", "+repage", "-bordercolor", "#0d1117", "-border", "40",
                             "-resize", "1800x", "-strip", str(dest)], check=True)
+            round_corners(dest)
             print(f"wrote {dest.relative_to(ROOT)}")
 
 
