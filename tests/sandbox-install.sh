@@ -653,8 +653,19 @@ print(any("darkly" in f.name.lower() for d in cli.QT_STYLE_DIRS if d.is_dir() fo
 if [[ $darkly_installed == False ]]; then
     grep -q "Qt style 'Darkly' is configured but not installed" <<<"$out" || die "doctor should flag the missing Darkly style"
 fi
-grep -q '^enabledRepositories=/home/me/my-snippets.xml,.*ktexteditor_snippets/data/kate-plusplus.xml$' "$H/.config/katerc" \
-    || die "snippet repository not enabled next to the user's own in Kate's Snippets config"
+grep -q '^enabledRepositories=/home/me/my-snippets.xml$' "$H/.config/katerc" \
+    || die "the pack must not be ticked for typing completion (the user's own repositories stay)"
+# an install from 1.2 ticked the pack: apply takes that tick back once; a later tick of yours stays
+python3 - "$H/.local/state/kate-plusplus/state.json" <<'PY2'
+import json, sys
+s = json.load(open(sys.argv[1])); s.pop("snippets_unticked", None); json.dump(s, open(sys.argv[1], "w"))
+PY2
+sed -i "s#^enabledRepositories=.*#&,$H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml#" "$H/.config/katerc"
+run apply --yes
+grep -q '^enabledRepositories=/home/me/my-snippets.xml$' "$H/.config/katerc" || die "apply didn't untick 1.2's snippet pack"
+sed -i "s#^enabledRepositories=.*#&,$H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml#" "$H/.config/katerc"   # you tick it
+run apply --yes
+grep -q 'kate-plusplus.xml$' "$H/.config/katerc" || die "apply unticked the pack the user ticked"
 run uninstall --yes
 [[ -f $H/.local/share/ktexteditor_snippets/data/kate-plusplus.xml ]] && die "uninstall left the snippet pack"
 grep -q '^enabledRepositories=/home/me/my-snippets.xml$' "$H/.config/katerc" \
@@ -1157,6 +1168,19 @@ printf '[Snippets]\nenabledRepositories=/home/me/a.xml,%s/kate-plusplus.xml\n' "
 run install --yes --profile generic --no-overlay
 grep -qF "enabledRepositories=/home/me/a.xml,$esc/kate-plusplus.xml" "$H/.config/katerc" \
     || die "the snippet list was rewritten wrongly for a path with a comma"
+# a 1.2 install here saved snippets_before_enabled=False (its parser split the path): the
+# one-time untick must still keep the tick the user had before Kate++ (the recorded list says so)
+python3 - "$H/.local/state/kate-plusplus/state.json" "/home/me/a.xml,$esc/kate-plusplus.xml" <<'PY2'
+import json, sys
+p = sys.argv[1]; s = json.load(open(p))
+s["katerc_before"]["[Snippets]\tenabledRepositories"] = sys.argv[2]
+s["snippets_before_enabled"] = False
+s.pop("snippets_unticked", None)
+json.dump(s, open(p, "w"))
+PY2
+run apply --yes
+grep -qF "enabledRepositories=/home/me/a.xml,$esc/kate-plusplus.xml" "$H/.config/katerc" \
+    || die "the one-time untick removed a tick the user had before Kate++"
 
 python3 - "$H/.config/katerc" <<'PY2'
 import re, sys

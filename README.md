@@ -52,7 +52,7 @@ Close Kate with unsaved notes and **no save dialog pops up**. Next time you open
 <td valign="top">
 
 ### 🧰 Notepad++ plugin tools, built in
-Format / minify JSON, Base64 and URL encode / decode, insert date & time, remove empty or duplicate lines, trim trailing spaces. Works on the selection or the whole file, one undo step each. Plus a **snippet pack**: type `kpp` (or press <kbd>Ctrl</kbd>+<kbd>Space</kbd>) for `date`, `datetime`, `todo`, `fixme`, `shebang-bash`, `shebang-python`, `lorem` and `md-table`. They never pop up while you're just writing.
+Format / minify JSON, Base64 and URL encode / decode, insert date & time, remove empty or duplicate lines, trim trailing spaces. Works on the selection or the whole file, one undo step each. Plus a **snippet pack** in Kate's Snippets panel: `date`, `datetime`, `todo`, `fixme`, `shebang-bash`, `shebang-python`, `lorem` and `md-table`, one click each. They never pop up while you're writing; tick the pack in the panel if you'd like them while typing (as `kpp:date`, …).
 
 </td>
 <td valign="top">

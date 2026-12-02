@@ -9,13 +9,18 @@ All notable changes to Kate++ are listed here. The format follows
 ### Changed
 
 - AUR package: 1.2.0.
-- Snippets live under `kpp`: type `kpp` (e.g. `kpp:date`) or press Ctrl+Space to pick one.
+- The snippet pack lives in Kate's **Snippets panel** (one click to insert) and is no longer
+  ticked for typing completion. Tick it in the panel to get its snippets while typing, as
+  `kpp:date`, `kpp:todo`, …; Kate++ leaves that choice alone.
 
 ### Fixed
 
 - Writing ordinary text no longer pops up snippet suggestions or leaves a stray snippet
-  preview on screen (Kate offered the pack after any three letters). Your edited pack is
-  kept as it is; reset it by deleting it and running `kate-plusplus apply`.
+  preview on screen: Kate's completion offered the pack after any three letters and could
+  leave its preview stuck. `apply` unticks the pack once for existing installs (a file at that
+  path you had ticked before installing Kate++ stays ticked: untick it in the Snippets panel
+  if you'd rather not have the pop-ups). Your edited
+  pack is kept as it is; reset it by deleting it and running `kate-plusplus apply`.
 
 ## [1.2.0] — 2026-11-30
 
