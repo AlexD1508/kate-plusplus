@@ -1,6 +1,6 @@
 pkgbase = kate-plusplus
 	pkgdesc = Notepad++ comfort for Kate: session memory, Notepad++ shortcuts and tools, harmonised themes
-	pkgver = 1.2.0
+	pkgver = 1.2.1
 	pkgrel = 1
 	url = https://github.com/AlexD1508/kate-plusplus
 	install = kate-plusplus.install
@@ -15,7 +15,7 @@ pkgbase = kate-plusplus
 	optdepends = prettier: Prettify for JS, TS, CSS and HTML
 	optdepends = ruff: Prettify for Python
 	optdepends = shfmt: Prettify for shell scripts
-	source = kate-plusplus-1.2.0.tar.gz::https://github.com/AlexD1508/kate-plusplus/archive/refs/tags/v1.2.0.tar.gz
-	sha256sums = 57dc3df680f2368c0d71f0dd2f046ad709061aebd05aa0639ebe580518de9d6a
+	source = kate-plusplus-1.2.1.tar.gz::https://github.com/AlexD1508/kate-plusplus/archive/refs/tags/v1.2.1.tar.gz
+	sha256sums = 311ba5a83c4bde39eae2f86ecc10512d840aea5b22c1fef12f6a1318e5b46c96
 
 pkgname = kate-plusplus
