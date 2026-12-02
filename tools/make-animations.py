@@ -7,7 +7,7 @@
   session   session-*.png: write a note, close, reopen    → assets/session.webp
   prettify  prettify-before.png → prettify-after.png      → assets/prettify.webp
   tour      theme-<source>.png for every theme in TOUR    → assets/theme-tour.webp
-  stills    languages.png, snippets.png (captioned)       → assets/*.webp
+  stills    languages.png (captioned, its own proportions) → assets/languages.webp
 
 Every frame gets the same caption pill: measured to its text, anti-aliased, in one place.
 Holds are single long frames, transitions run at 30 fps with an ease-in-out curve, and the

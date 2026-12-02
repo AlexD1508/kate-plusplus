@@ -13,7 +13,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 APP = "kate-plusplus"
 REPO = Path(__file__).resolve().parents[2]
 HOME = Path.home()

@@ -333,12 +333,18 @@ def stop(home: Path):
     time.sleep(0.5)
 
 
+RUN_ROOT: Path | None = None    # this run's sandbox folder, set by main()
+
+
 def stop_all_sandboxes():
-    """Kill every Kate started from a kpp-media sandbox (never one of yours)."""
+    """Kill every Kate started from this run's sandboxes (never one of yours, nor another run's)."""
+    if RUN_ROOT is None:
+        return
+    prefix = f"HOME={RUN_ROOT}/".encode()
     for p in Path("/proc").iterdir():
         try:
             if p.name.isdigit() and (p / "comm").read_text().strip() == "kate" and any(
-                    e.startswith(b"HOME=") and b"/kpp-media-" in e for e in (p / "environ").read_bytes().split(b"\0")):
+                    e.startswith(prefix) for e in (p / "environ").read_bytes().split(b"\0")):
                 os.kill(int(p.name), 9)
         except OSError:
             continue
@@ -402,17 +408,23 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     scenes = sys.argv[2:] or ["stock", "kpp", "languages", "panels"]
     if scenes == ["all"]:
-        scenes = ["stock", "kpp", "session", "snippets", "languages", "prettify"] + [f"theme-{s}" for s in THEMES]
-    with tempfile.TemporaryDirectory(prefix="kpp-media-") as w, Monitor() as mon:
-        work = Path(w)
-        try:
-            for s in scenes:
-                scene(mon, work, s, out)
-        finally:
-            for s in scenes:
-                if (work / s).exists():
-                    stop(work / s)
-            shutil.rmtree(DEMO_DIR, ignore_errors=True)
+        scenes = ["stock", "kpp", "session", "languages", "prettify"] + [f"theme-{s}" for s in THEMES]
+    global RUN_ROOT
+    with tempfile.TemporaryDirectory(prefix="kpp-media-") as w:
+        RUN_ROOT = work = Path(w)
+        with Monitor() as mon:
+            _run(mon, work, scenes, out)
+
+
+def _run(mon, work, scenes, out):
+    try:
+        for s in scenes:
+            scene(mon, work, s, out)
+    finally:
+        for s in scenes:
+            if (work / s).exists():
+                stop(work / s)
+        shutil.rmtree(DEMO_DIR, ignore_errors=True)
 
 
 if __name__ == "__main__":
