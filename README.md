@@ -15,13 +15,11 @@ The shortcuts your fingers already know. Colours that match your desktop.
 [![Kate](https://img.shields.io/badge/Kate-23.08%2B-1d99f3?style=flat-square&logo=kde&logoColor=white)](https://kate-editor.org)
 [![Linux](https://img.shields.io/badge/Linux-any%20distro-e8c27a?style=flat-square&logo=linux&logoColor=black)](#-install)
 
+**[Install](#-install)** &nbsp;·&nbsp; **[Highlights](#-highlights)** &nbsp;·&nbsp; **[Themes](#-themes)** &nbsp;·&nbsp; **[Shortcuts](#%EF%B8%8F-shortcuts)** &nbsp;·&nbsp; **[FAQ](#-faq)**
+
 <br>
 
 <img src="assets/hero.webp" width="100%" alt="Kate++ next to stock Kate: function list, Prettify button, breadcrumbs and matching colours">
-
-<br>
-
-**[Install](#-install)** &nbsp;·&nbsp; **[Highlights](#-highlights)** &nbsp;·&nbsp; **[Themes](#-themes)** &nbsp;·&nbsp; **[Shortcuts](#%EF%B8%8F-shortcuts)** &nbsp;·&nbsp; **[FAQ](#-faq)**
 
 </div>
 
