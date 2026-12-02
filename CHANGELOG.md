@@ -8,6 +8,10 @@ All notable changes to Kate++ are listed here. The format follows
 
 ### Changed
 
+- **README redesign:** sharper, smoother animations (animated WebP from real Kate windows at
+  1.5×, captions sized to their text), a highlights section with one picture per idea, and a
+  tidier layout. `tools/make-animations.py` replaces the two GIF scripts; `tools/README.md`
+  explains the media tools.
 - AUR package: 1.2.0.
 - The snippet pack lives in Kate's **Snippets panel** (one click to insert) and is no longer
   ticked for typing completion. Tick it in the panel to get its snippets while typing, as

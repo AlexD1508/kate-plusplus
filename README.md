@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="112" alt="Kate++ icon">
+<img src="assets/icon.svg" width="104" alt="Kate++ icon">
 
 # Kate++
 
@@ -15,100 +15,55 @@ The shortcuts your fingers already know. Colours that match your desktop.
 [![Kate](https://img.shields.io/badge/Kate-23.08%2B-1d99f3?style=flat-square&logo=kde&logoColor=white)](https://kate-editor.org)
 [![Linux](https://img.shields.io/badge/Linux-any%20distro-e8c27a?style=flat-square&logo=linux&logoColor=black)](#-install)
 
-<br>
-
-<img src="assets/before-after.gif" width="860" alt="Stock Kate wiping over to Kate++">
-
-<sub>Stock Kate → Kate++ on a Caelestia desktop. Same files, same machine. <a href="assets/screenshot.png">Full-size screenshot</a></sub>
+**[Install](#-install)** &nbsp;·&nbsp; **[Highlights](#-highlights)** &nbsp;·&nbsp; **[Themes](#-themes)** &nbsp;·&nbsp; **[Shortcuts](#%EF%B8%8F-shortcuts)** &nbsp;·&nbsp; **[FAQ](#-faq)**
 
 <br>
 
-**[Install](#-install)** · **[A closer look](#-a-closer-look)** · **[Themes](#-themes)** · **[Shortcuts](#%EF%B8%8F-shortcuts)** · **[FAQ](#-faq)**
+<img src="assets/hero.webp" width="100%" alt="Kate++ next to stock Kate: function list, Prettify button, breadcrumbs and matching colours">
 
 </div>
 
 <br>
 
-## ✨ What you get
+## ✨ Highlights
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### 🧠 Never lose a note
 
-### 🧠 It remembers everything
-Close Kate with unsaved notes and **no save dialog pops up**. Next time you open it, every tab, every unsaved edit and the cursor positions are exactly where you left them, like Notepad++'s session snapshot.
-<br><sub>Plus automatic safety snapshots every 10 minutes, so even a crash or power cut can't eat a note.</sub>
+Close Kate with unsaved notes and nothing asks you anything. Open it again next week: every tab, every unsaved line and every cursor is right where you left it, just like Notepad++.
 
-</td>
-<td width="50%" valign="top">
+<img src="assets/session.webp" width="100%" alt="A note is typed into a new tab, Kate is closed without a save prompt, and on reopening the note is still there">
 
-### ⌨️ Notepad++ shortcuts
-<kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate line · <kbd>Ctrl</kbd>+<kbd>H</kbd> replace · <kbd>Ctrl</kbd>+<kbd>K</kbd> comment · <kbd>Ctrl</kbd>+<kbd>Q</kbd> toggle comment · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> / <kbd>P</kbd> record / play macro, and [more](#%EF%B8%8F-shortcuts).
-<br><sub>Added on top of Kate's own keys: everything else works as before, and your own changes stay.</sub>
+<sub>Plus automatic safety snapshots every 10 minutes, so even a crash or a power cut can't eat a note.</sub>
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+### 🔤 Every language, A to Z
 
-### 🧰 Notepad++ plugin tools, built in
-Format / minify JSON, Base64 and URL encode / decode, insert date & time, remove empty or duplicate lines, trim trailing spaces. Works on the selection or the whole file, one undo step each. Plus a **snippet pack** in Kate's Snippets panel: `date`, `datetime`, `todo`, `fixme`, `shebang-bash`, `shebang-python`, `lorem` and `md-table`, one click each. They never pop up while you're writing; tick the pack in the panel if you'd like them while typing (as `kpp:date`, …).
+A **Language** menu right on the menu bar, like Notepad++'s: hover a letter, pick a language. All of Kate's ~400 languages are in there, with the rare ones one click away under *All Languages*. Pick Java for a quick draft, close Kate, and it's still a Java tab weeks later.
 
-</td>
-<td valign="top">
+<img src="assets/languages.webp" width="100%" alt="The Language menu: J opens Java, JavaScript, JSON and friends">
+
+### 🪄 Tidy code in one click
+
+The **Prettify** button next to Undo and Redo (or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>) tidies the whole file with the right tool for the language: prettier, ruff, jq, clang-format, shfmt and [more](#-prettify).
+
+<img src="assets/prettify.webp" width="100%" alt="One long line of JSON becomes neatly indented with one click on Prettify">
 
 ### 🎨 Colours that fit your desktop
-A **harmonised** syntax theme: strings green, numbers orange, functions blue. Each hue is gently tinted toward your accent colour, so code is calm to look at yet instantly scannable. It follows your **Caelestia wallpaper** or **KDE Plasma colours** live.
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+Kate++ themes follow your **Caelestia wallpaper** or **KDE Plasma** colours live, and the whole window comes along: menus, tabs, panels and status bar. Prefer a classic? Rosé Pine, Kanagawa, Everforest, Night Owl, Synthwave '84 and every theme Kate ships are one line away.
 
-### 🗂️ The Notepad++ layout
-An **A–Z Language menu** on the menu bar (pick Java for a quick draft, close Kate, and it's still a Java tab weeks later), unlimited tabs, a **document map** (minimap), **breadcrumbs** above the text, and side panels for the **function list**, folder-as-workspace, Markdown preview, snippets and bookmarks. Plus colour swatches and rainbow brackets.
-
-</td>
-<td valign="top">
-
-### 🪄 Pop-up notepad <sup>Caelestia · opt-in</sup>
-On a Caelestia + Hyprland desktop you can turn on a hotkey (<kbd>Super</kbd>+<kbd>J</kbd> by default) that slides a floating notepad over whatever you're doing, and hides it again, with its own remembered tabs.
-
-</td>
-</tr>
-</table>
+<img src="assets/theme-tour.webp" width="100%" alt="Kate++ switching between Caelestia, Rosé Pine, Kanagawa, Everforest, Night Owl, Synthwave '84 and Kate++ Light">
 
 <br>
 
-## 👀 A closer look
+## 🎁 And there's more
 
-<table>
-<tr>
-<td width="44%" valign="top">
-
-### 🔤 Languages, A to Z
-Just like Notepad++: hover a letter, pick a language. Every language Kate knows (about 400) is in there, and the rarer ones stay one click away under *All Languages*. Works for unsaved drafts too.
-
-<sub>New languages from Kate updates show up by themselves. The A–Z list comes from Kate's `ksyntaxhighlighter6` tool; where a distro leaves it out, the menu is Kate's own list grouped by kind.</sub>
-
-### ✨ One-key tidy-up
-<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> tidies the whole file with the right tool for the language: prettier, ruff, jq, clang-format, shfmt and [all supported formatters](#-prettify).
-
-<sub>On Kate 24.08, clang-format only tidies the lines changed since the last Git commit.</sub>
-
-### 🪄 A Prettify button
-Right next to Undo and Redo on the toolbar, for when you'd rather click than remember a shortcut.
-
-</td>
-<td width="56%" valign="top">
-
-<img src="assets/language-menu.png" alt="Kate++ Language menu: J opens Java, JavaScript, JSON and friends">
-
-</td>
-</tr>
-</table>
-
-<p align="center"><img src="assets/prettify.gif" width="760" alt="One long line of JSON becomes neatly indented with Ctrl+Alt+Shift+B"></p>
+- ⌨️ **Notepad++ shortcuts.** <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates a line, <kbd>Ctrl</kbd>+<kbd>H</kbd> replaces, <kbd>Ctrl</kbd>+<kbd>Q</kbd> toggles a comment, and [the rest](#%EF%B8%8F-shortcuts). They're added on top of Kate's own keys, and your changes stay.
+- 🧰 **Notepad++ plugin tools, built in.** Format or minify JSON, Base64 and URL encode / decode, insert the date, remove empty or duplicate lines, trim trailing spaces. On the selection or the whole file, one undo step each.
+- ✂️ **A snippet pack** in Kate's Snippets panel: `date`, `todo`, `fixme`, shebangs, `lorem`, a Markdown table. One click inserts; nothing pops up while you write.
+- 🗺️ **The Notepad++ layout.** Unlimited tabs, a document map, breadcrumbs above the text, and side panels for the function list, your folder, Markdown preview and bookmarks. Plus colour swatches and rainbow brackets.
+- 🔬 **Smarter highlighting** with a language server: colours by meaning, inline hints, hover docs and error underlines. [More below](#-smarter-highlighting).
+- 💾 **Auto-save, if you want it.** Save when Kate loses focus, or a few seconds after you stop typing. [How](#-faq)
+- 🪄 **A pop-up notepad** on <kbd>Super</kbd>+<kbd>J</kbd> for Caelestia + Hyprland (opt-in): a floating notepad over whatever you're doing, with its own remembered tabs.
 
 <br>
 
@@ -183,13 +138,10 @@ curl -fsSL https://raw.githubusercontent.com/AlexD1508/kate-plusplus/main/instal
 
 ## 🎨 Themes
 
-<p align="center"><img src="assets/theme-tour.gif" width="860" alt="Kate++ switching between Caelestia, Rosé Pine, Kanagawa, Everforest, Night Owl, Synthwave '84 and Kate++ Light"></p>
-
-<p align="center"><sub>The whole window follows the theme: menus, tabs, panels and status bar, not just the code.</sub></p>
-
 Kate++'s own themes keep every kind of token on its familiar hue (strings green, numbers orange, functions blue), nudge it toward your accent colour and check every colour's contrast, so **no tweak can make code hard to read**. With Caelestia or KDE Plasma they follow your desktop colours live.
 
-<p align="center"><img src="assets/themes.png" width="900" alt="Kate++ themes"></p>
+<p align="center"><img src="assets/themes.png" width="100%" alt="Kate++ themes"></p>
+<p align="center"><sub>Kate++'s own themes, following a Caelestia wallpaper (rose, forest), KDE Plasma, and Kate++ Dark / Light.</sub></p>
 
 Make it yours in `~/.config/kate-plusplus/config.ini`:
 
@@ -209,7 +161,8 @@ syntax-colors = balanced   # soft | balanced | vivid
 Pick Rosé Pine or Dracula and Kate's menus, tabs, sidebars and status bar take on that theme's colours. For themes bundled with Kate, like Dracula, Kate++ reads their colours with `ksyntaxhighlighter6`; without it those keep your desktop's window colours. With Caelestia or Plasma the window already follows your desktop. Set `window-colors = system` to opt out; a scheme you pick yourself in Kate (*Settings → Window Color Scheme*) after installing is never overwritten. On first install Kate++ replaces Kate's previous window scheme so everything matches; uninstall puts it back.
 </details>
 
-<p align="center"><img src="assets/intensity.png" width="900" alt="soft, balanced and vivid syntax colours"></p>
+<p align="center"><img src="assets/intensity.png" width="100%" alt="soft, balanced and vivid syntax colours"></p>
+<p align="center"><sub><code>syntax-colors = soft</code> · <code>balanced</code> · <code>vivid</code></sub></p>
 
 #### 🔍 Try them all, live
 
@@ -223,7 +176,7 @@ Browse every theme (Kate++'s own, the popular ones, and all of Kate's built-ins)
 
 Prefer a classic? Put its name in `source`. Kate++ adds ten favourites that Kate doesn't ship. They're built from each project's official palette and keep its designer's choices, only lifted where needed so every colour meets WCAG AA contrast.
 
-<p align="center"><img src="assets/popular.png" width="900" alt="Rosé Pine, Kanagawa, Everforest, Night Owl and Synthwave '84 in Kate++"></p>
+<p align="center"><img src="assets/popular.png" width="100%" alt="Rosé Pine, Kanagawa, Everforest, Night Owl and Synthwave '84 in Kate++"></p>
 
 | `source =` | Variants | Palette by |
 |---|---|---|
@@ -255,11 +208,9 @@ With a language server installed, Kate++ turns on Kate's meaning-aware extras: *
 
 ### ✨ Prettify
 
-<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (Kate 24.08+; on older Kate open the command bar with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> and run *Format Document*) tidies the whole file with the right tool for the language, through Kate's built-in Format plugin: **prettier** (JS, TS, CSS, HTML), **ruff** (Python), **jq** (JSON), **clang-format** (C/C++), **shfmt** (shell), **yamlfmt**, **rustfmt**, **gofmt**, **xmllint**. `kate-plusplus doctor` shows which you have and how to get the popular ones. Kate itself reformats on every save by default; Kate++ turns that off (`format-on-save = false` under `[editor]`) so files only change when you ask.
+The **Prettify** button or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (Kate 24.08+; on older Kate open the command bar with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> and run *Format Document*) tidies the whole file with the right tool for the language, through Kate's built-in Format plugin: **prettier** (JS, TS, CSS, HTML), **ruff** (Python), **jq** (JSON), **clang-format** (C/C++), **shfmt** (shell), **yamlfmt**, **rustfmt**, **gofmt**, **xmllint**. `kate-plusplus doctor` shows which you have and how to get the popular ones. Kate itself reformats on every save by default; Kate++ turns that off (`format-on-save = false` under `[editor]`) so files only change when you ask. Rather not have the toolbar button? Set `prettify-button = false` under `[features]`.
 
 <sub>For a file that's already saved on disk, Prettify **saves your changes first** (Kate formats the file on disk and applies the result), even if no formatter is installed for that language. JSON works everywhere without extra tools via Notepad++ Tools → Format JSON (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>). Some formatters (prettier, clang-format) pick their rules from the file name, so they work best on saved files. The formatter list above is for Kate 24.08 and newer. Older Kate differs: Python uses autopep8 until 24.02 (ruff from 24.05), shell formatting (shfmt) arrives in 24.08, and up to 24.08 clang-format reformats only the lines changed since the last Git commit; Kate 24.12 and newer format the whole C/C++ file.</sub>
-
-<br>
 
 <br>
 
