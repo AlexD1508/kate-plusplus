@@ -6,6 +6,10 @@ All notable changes to Kate++ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- AUR package: 1.2.1.
+
 ## [1.2.1] — 2026-12-02
 
 ### Changed
